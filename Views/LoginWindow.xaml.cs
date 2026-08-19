@@ -1,4 +1,5 @@
 using AdminToolbox.Models;
+using AdminToolbox.Services;
 using System.IO;
 using System.Security;
 using System.Windows;
@@ -12,6 +13,12 @@ public partial class LoginWindow : FluentWindow
     private static readonly string SettingsDir =
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AdminToolbox");
     private static readonly string LastUserFile = Path.Combine(SettingsDir, "lastuser.txt");
+
+    /// <summary>Consecutive failed checks, kept across lock/unlock so the throttle cannot be reset by locking.</summary>
+    private static int _failedAttempts;
+    private static DateTime _nextAttemptAllowedUtc = DateTime.MinValue;
+
+    private bool _busy;
 
     public LoginWindow(bool isLockout = false)
     {
@@ -37,17 +44,26 @@ public partial class LoginWindow : FluentWindow
         };
     }
 
-    private void Input_KeyDown(object sender, KeyEventArgs e)
+    private async void Input_KeyDown(object sender, KeyEventArgs e)
     {
         if (e.Key == Key.Enter)
-            SignIn();
+            await SignInAsync();
     }
 
-    private void SignInButton_Click(object sender, RoutedEventArgs e) => SignIn();
+    private async void SignInButton_Click(object sender, RoutedEventArgs e) => await SignInAsync();
 
-    private void SignIn()
+    private async Task SignInAsync()
     {
+        if (_busy) return;
+
         ErrorText.Visibility = Visibility.Collapsed;
+
+        var cooldown = _nextAttemptAllowedUtc - DateTime.UtcNow;
+        if (cooldown > TimeSpan.Zero)
+        {
+            ShowError($"Too many failed attempts. Wait {Math.Ceiling(cooldown.TotalSeconds):0} seconds before retrying.");
+            return;
+        }
 
         var raw = UsernameBox.Text.Trim();
         if (string.IsNullOrWhiteSpace(raw))
@@ -91,13 +107,40 @@ public partial class LoginWindow : FluentWindow
             secPwd.AppendChar(c);
         secPwd.MakeReadOnly();
 
-        CredentialStore.Instance.Store(
-            username:    username,
-            domain:      domain,
-            displayName: raw,
-            password:    secPwd);
+        try
+        {
+            SetBusy(true);
 
-        secPwd.Dispose();
+            // Credentials are only accepted once a domain controller has confirmed them.
+            // This is a correctness gate, not a privilege boundary: AD still authorizes every launched tool.
+            var result = await CredentialValidator.ValidateAsync(username, domain, secPwd);
+
+            if (!result.IsSuccess)
+            {
+                if (result.Status == CredentialCheckStatus.InvalidCredentials)
+                    RegisterFailure();
+                else
+                    ResetThrottle();
+
+                ShowError(result.Message);
+                PasswordBox.Password = string.Empty;
+                PasswordBox.Focus();
+                return;
+            }
+
+            ResetThrottle();
+
+            CredentialStore.Instance.Store(
+                username:    username,
+                domain:      domain,
+                displayName: raw,
+                password:    secPwd);
+        }
+        finally
+        {
+            secPwd.Dispose();
+            SetBusy(false);
+        }
 
         // Save username for next session
         try
@@ -113,6 +156,29 @@ public partial class LoginWindow : FluentWindow
         // Switch shutdown mode now that the main window is open
         Application.Current.ShutdownMode = ShutdownMode.OnLastWindowClose;
         Close();
+    }
+
+    /// <summary>Back off after repeated bad passwords so the tool cannot drive an account into AD lockout.</summary>
+    private static void RegisterFailure()
+    {
+        _failedAttempts++;
+        if (_failedAttempts >= 3)
+            _nextAttemptAllowedUtc = DateTime.UtcNow.AddSeconds(5 * (_failedAttempts - 2));
+    }
+
+    private static void ResetThrottle()
+    {
+        _failedAttempts = 0;
+        _nextAttemptAllowedUtc = DateTime.MinValue;
+    }
+
+    private void SetBusy(bool busy)
+    {
+        _busy = busy;
+        BusyPanel.Visibility = busy ? Visibility.Visible : Visibility.Collapsed;
+        SignInButton.IsEnabled = !busy;
+        UsernameBox.IsEnabled  = !busy;
+        PasswordBox.IsEnabled  = !busy;
     }
 
     private void ShowError(string msg)

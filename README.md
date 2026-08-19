@@ -17,6 +17,7 @@ Built with WPF (.NET 9) and [WPF UI](https://github.com/lepoco/wpfui) for a nati
 
 ## Features
 
+- **Verified sign-in** — The password is checked against a domain controller before the dashboard opens. A domain controller is located first (`DsGetDcName`), then verified with `LogonUser` / `LOGON32_LOGON_NETWORK`: Kerberos or NTLM, never clear text, and no cached-credential fallback, so an unreachable DC denies the login rather than passing it. Repeated wrong passwords are throttled so the tool cannot drive an account into AD lockout.
 - **Credential-gated launch** — Sign in once with your domain admin account (UPN or SAM format). All MMC snap-ins are launched using `CreateProcessWithLogonW` with `LOGON_NETCREDENTIALS_ONLY` (equivalent to `runas /netonly`).
 - **Dynamic tool detection** — Automatically scans the system for installed `.msc` snap-ins and only shows available tools. Hit the refresh button to re-scan after installing new features.
 - **21 admin tools** — Covers both RSAT role administration tools (AD, DHCP, DNS, GPO, Print, Certificates, DFS) and built-in Windows tools (Services, Event Viewer, Task Scheduler, Computer Management, and more).

@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0] - 2026-08-19
+
+### Added
+
+- Credential verification at sign-in — the password is now confirmed against a domain controller before the dashboard opens, instead of only being checked when a tool was launched. Uses `DsGetDcName` to locate a DC, then `LogonUser` with `LOGON32_LOGON_NETWORK` (Kerberos/NTLM, no clear text, no cached-credential fallback, so an unreachable DC fails closed)
+- Sign-in throttle — after three rejected passwords each further attempt is delayed, and the delay is not reset by locking the session, so the app cannot drive a domain admin account into AD lockout
+- Unknown domains, local machine accounts, and usernames without a domain are rejected by the DC lookup before any logon attempt, so they never touch an account's lockout counter
+- Busy indicator on the login window while the domain controller is contacted
+
+### Note
+
+- Windows reports every network-logon rejection as `ERROR_LOGON_FAILURE`, so a failed check cannot tell a wrong password apart from a locked, disabled, or expired account. The error message names all of them.
+
 ## [1.1.1] - 2026-04-07
 
 ### Fixed
