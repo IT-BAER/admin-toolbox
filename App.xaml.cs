@@ -33,7 +33,7 @@ public partial class App : Application
 
         if (!createdNew)
         {
-            // Another instance is already running — signal it to show
+            // Another instance is already running - signal it to show
             ActivateExistingInstance();
             Shutdown(0);
             return;
@@ -51,7 +51,7 @@ public partial class App : Application
         {
             System.Windows.MessageBox.Show(
                 $"Unhandled error:\n\n{ex.Exception.GetType().Name}: {ex.Exception.Message}\n\n{ex.Exception.StackTrace}",
-                "Admin Toolbox — Fatal Error",
+                "Admin Toolbox - Fatal Error",
                 System.Windows.MessageBoxButton.OK,
                 System.Windows.MessageBoxImage.Error);
             ex.Handled = true;
@@ -86,7 +86,7 @@ public partial class App : Application
                         }
                     }
 
-                    // All windows hidden (tray) — find MainWindow and restore
+                    // All windows hidden (tray) - find MainWindow and restore
                     foreach (Window w in Windows)
                     {
                         if (w is MainWindow main)

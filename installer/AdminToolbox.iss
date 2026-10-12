@@ -1,11 +1,11 @@
 ; ============================================================
-;  Admin Toolbox — Inno Setup 6 Script
+;  Admin Toolbox - Inno Setup 6 Script
 ;  Produces:  AdminToolbox-Setup.exe
 ;  Target OS: Windows 10 / 11 (x64)
 ; ============================================================
 
 #define AppName      "Admin Toolbox"
-#define AppVersion   "1.2.0"
+#define AppVersion   "1.3.0"
 #define AppPublisher "IT-BAER"
 #define AppExeName   "AdminToolbox.exe"
 #define AppGuid      "{{A7B3C2D1-4E5F-4A6B-8C9D-0E1F2A3B4C5D}"
@@ -24,7 +24,7 @@ OutputBaseFilename=AdminToolbox-Setup
 SetupIconFile={#SourceDir}\Assets\AdminToolbox.ico
 Compression=lzma2/ultra64
 SolidCompression=yes
-; Require elevation — needed to install RSAT and write to Program Files
+; Require elevation - needed to install RSAT and write to Program Files
 PrivilegesRequired=admin
 PrivilegesRequiredOverridesAllowed=
 ; Windows 10 1809+ (build 17763)
@@ -51,10 +51,10 @@ Name: "{autopf}\IT-BAER"
 Name: "{commonprograms}\IT-BAER"
 
 [Files]
-; All publish output (EXE + WPF native DLLs) — wildcard so it works regardless
+; All publish output (EXE + WPF native DLLs) - wildcard so it works regardless
 ; of which optional DLLs the runtime decided to include.
 Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: ignoreversion
-; Assets folder (app icon — required by the notification-area tray icon)
+; Assets folder (app icon - required by the notification-area tray icon)
 Source: "{#SourceDir}\Assets\*"; DestDir: "{app}\Assets"; Flags: ignoreversion
 ; RSAT install script
 Source: "install-rsat.ps1"; DestDir: "{app}"; Flags: ignoreversion
@@ -86,14 +86,14 @@ Filename: "powershell.exe"; \
   Check: AnyRsatTaskSelected
 
 ; Offer to launch immediately after install
-; shellexec is required because the app manifest requests requireAdministrator —
+; shellexec is required because the app manifest requests requireAdministrator -
 ; ShellExecuteEx handles the elevation handoff correctly; CreateProcess does not.
 Filename: "{app}\{#AppExeName}"; \
   Flags: nowait postinstall skipifsilent shellexec; \
   Description: "{#AppName} jetzt starten"
 
 [UninstallRun]
-; On uninstall, do NOT remove RSAT — they may be used by other tools.
+; On uninstall, do NOT remove RSAT - they may be used by other tools.
 ; Nothing extra needed here.
 
 [Code]
@@ -127,7 +127,7 @@ begin
 end;
 
 // -------------------------------------------------------
-// Check Windows version at startup — block on anything
+// Check Windows version at startup - block on anything
 // older than Windows 10 1809.
 // -------------------------------------------------------
 function InitializeSetup(): Boolean;
@@ -145,7 +145,7 @@ end;
 
 // -------------------------------------------------------
 // After uninstall completes, remove the parent publisher
-// directories if they are empty (belt-and-suspenders — the
+// directories if they are empty (belt-and-suspenders - the
 // [Dirs] entries handle new installs; this covers upgrades
 // from older versions that had no [Dirs] entry).
 // -------------------------------------------------------
@@ -159,7 +159,7 @@ begin
     // Program Files parent
     ParentDir := ExpandConstant('{autopf}\IT-BAER');
     if DirExists(ParentDir) then
-      RemoveDir(ParentDir);   // succeeds only when empty — safe to call unconditionally
+      RemoveDir(ParentDir);   // succeeds only when empty - safe to call unconditionally
 
     // Start Menu parent
     StartMenuParent := ExpandConstant('{commonprograms}\IT-BAER');

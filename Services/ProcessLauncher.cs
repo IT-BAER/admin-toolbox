@@ -24,7 +24,7 @@ public static class ProcessLauncher
         var mscExpanded = Environment.ExpandEnvironmentVariables(tool.MscPath);
         var commandLine = $"mmc.exe \"{mscExpanded}\"";
 
-        // GetPassword returns the stored reference — we do NOT own it, so no using/dispose.
+        // GetPassword returns the stored reference - we do NOT own it, so no using/dispose.
         // The CredentialStore disposes it on Lock or app exit.
         var pwd = store.GetPassword();
         LaunchWithLogon(store.Username!, store.Domain, pwd, commandLine);
@@ -64,7 +64,7 @@ public static class ProcessLauncher
     private static extern bool CreateProcessWithLogonW(
         string lpUsername,
         string? lpDomain,
-        IntPtr lpPassword,          // LPCWSTR — we pass the pinned BSTR ourselves
+        IntPtr lpPassword,          // LPCWSTR - we pass the pinned BSTR ourselves
         uint dwLogonFlags,
         string? lpApplicationName,
         string lpCommandLine,
@@ -105,7 +105,7 @@ public static class ProcessLauncher
             if (!ok)
                 throw new Win32Exception(Marshal.GetLastWin32Error());
 
-            // We do not wait for the child process — close handles immediately.
+            // We do not wait for the child process - close handles immediately.
             CloseHandle(pi.hProcess);
             CloseHandle(pi.hThread);
         }

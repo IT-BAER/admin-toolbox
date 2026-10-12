@@ -17,6 +17,7 @@ public partial class MainWindow : FluentWindow
     // -----------------------------------------------------------------------
     private Forms.NotifyIcon? _trayIcon;
     private bool _reallyExit;
+    private LapsWindow? _lapsWindow;
 
     public MainWindow()
     {
@@ -77,6 +78,8 @@ public partial class MainWindow : FluentWindow
     {
         if (_trayIcon is null) return;
 
+        // Owned windows are not hidden with Hide(); never leave a password on screen.
+        _lapsWindow?.Close();
         _trayIcon.Visible = true;
         Hide();
         _trayIcon.ShowBalloonTip(
@@ -100,7 +103,7 @@ public partial class MainWindow : FluentWindow
     }
 
     // -----------------------------------------------------------------------
-    // Lock / exit helpers (called from tray menu — may be on a non-UI thread)
+    // Lock / exit helpers (called from tray menu - may be on a non-UI thread)
     // -----------------------------------------------------------------------
     private void DoLock()
     {
@@ -131,8 +134,9 @@ public partial class MainWindow : FluentWindow
     private void RefreshToolList()
     {
         var tools = AdminTool.GetInstalled();
-        ToolsItemsControl.ItemsSource = tools;
         StatusBar.Text = $"{tools.Count} of {AdminTool.Known.Count} RSAT tools detected.";
+        tools.Insert(0, AdminTool.Laps);
+        ToolsItemsControl.ItemsSource = tools;
     }
 
     private void RefreshButton_Click(object sender, RoutedEventArgs e)
@@ -141,7 +145,7 @@ public partial class MainWindow : FluentWindow
     }
 
     // -----------------------------------------------------------------------
-    // Smooth scrolling (lerp approach — runs at display refresh rate)
+    // Smooth scrolling (lerp approach - runs at display refresh rate)
     // -----------------------------------------------------------------------
     private double _targetVerticalOffset;
     private bool _scrolling;
@@ -189,6 +193,12 @@ public partial class MainWindow : FluentWindow
         if (sender is not Button btn || btn.Tag is not AdminTool tool)
             return;
 
+        if (ReferenceEquals(tool, AdminTool.Laps))
+        {
+            OpenLaps();
+            return;
+        }
+
         btn.IsEnabled = false;
         try
         {
@@ -220,6 +230,19 @@ public partial class MainWindow : FluentWindow
         }
     }
 
+    /// <summary>Single LAPS window, owned by this window so it closes on lock and exit.</summary>
+    private void OpenLaps()
+    {
+        if (_lapsWindow is not null)
+        {
+            _lapsWindow.Activate();
+            return;
+        }
+        _lapsWindow = new LapsWindow { Owner = this };
+        _lapsWindow.Closed += (_, _) => _lapsWindow = null;
+        _lapsWindow.Show();
+    }
+
     // -----------------------------------------------------------------------
     // Lock button (title bar)
     // -----------------------------------------------------------------------
@@ -233,7 +256,7 @@ public partial class MainWindow : FluentWindow
     }
 
     // -----------------------------------------------------------------------
-    // Window closing — hide to tray unless we really want to exit
+    // Window closing - hide to tray unless we really want to exit
     // -----------------------------------------------------------------------
     private void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)
     {

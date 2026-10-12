@@ -54,7 +54,7 @@
                     </ui:Button>
                     <ui:Button x:Name="LockButton"
                             Click="LockButton_Click"
-                            ToolTip="Lock — clear credentials from memory"
+                            ToolTip="Lock - clear credentials from memory"
                             Appearance="Secondary"
                             Padding="8,6" Margin="0,0,4,0">
                         <ui:SymbolIcon Symbol="LockClosed24" FontSize="14"/>
@@ -137,7 +137,7 @@
                 Padding="16,6">
             <TextBlock x:Name="StatusBar"
                        FontSize="11" Opacity="0.7"
-                       Text="Ready — click a tool to launch it with your domain admin credentials."/>
+                       Text="Ready - click a tool to launch it with your domain admin credentials."/>
         </Border>
     </Grid>
 </ui:FluentWindow>

@@ -7,6 +7,9 @@ public sealed record AdminTool(
     string MscPath,
     string IconGlyph)
 {
+    /// <summary>Built-in tile that opens the LAPS window instead of an MMC snap-in.</summary>
+    public static readonly AdminTool Laps = new("LAPS", "Local admin passwords (Windows LAPS)", "", "");
+
     /// <summary>All known admin/RSAT tools. Some may not be installed on the current system.</summary>
     public static readonly IReadOnlyList<AdminTool> Known = new List<AdminTool>
     {

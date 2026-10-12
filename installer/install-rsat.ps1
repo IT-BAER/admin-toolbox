@@ -45,7 +45,7 @@ foreach ($feature in $featureList) {
 }
 
 if ($errors.Count -gt 0) {
-    # Non-fatal — app can still run if some features were already present
+    # Non-fatal - app can still run if some features were already present
     $msg = "Some RSAT features could not be installed:`n" + ($errors -join "`n")
     Write-Warning $msg
     exit 1

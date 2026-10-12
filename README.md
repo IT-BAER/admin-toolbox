@@ -1,7 +1,7 @@
 # Admin Toolbox
 
 
-A unified Windows desktop dashboard for launching RSAT and built-in administration tools under domain admin credentials — sign in once, launch everything.
+A unified Windows desktop dashboard for launching RSAT and built-in administration tools under domain admin credentials - sign in once, launch everything.
 
 Built with WPF (.NET 9) and [WPF UI](https://github.com/lepoco/wpfui) for a native Windows 11 Fluent Design look and feel.
 
@@ -17,16 +17,17 @@ Built with WPF (.NET 9) and [WPF UI](https://github.com/lepoco/wpfui) for a nati
 
 ## Features
 
-- **Verified sign-in** — The password is checked against a domain controller before the dashboard opens. A domain controller is located first (`DsGetDcName`), then verified with `LogonUser` / `LOGON32_LOGON_NETWORK`: Kerberos or NTLM, never clear text, and no cached-credential fallback, so an unreachable DC denies the login rather than passing it. Repeated wrong passwords are throttled so the tool cannot drive an account into AD lockout.
-- **Credential-gated launch** — Sign in once with your domain admin account (UPN or SAM format). All MMC snap-ins are launched using `CreateProcessWithLogonW` with `LOGON_NETCREDENTIALS_ONLY` (equivalent to `runas /netonly`).
-- **Dynamic tool detection** — Automatically scans the system for installed `.msc` snap-ins and only shows available tools. Hit the refresh button to re-scan after installing new features.
-- **21 admin tools** — Covers both RSAT role administration tools (AD, DHCP, DNS, GPO, Print, Certificates, DFS) and built-in Windows tools (Services, Event Viewer, Task Scheduler, Computer Management, and more).
-- **System tray integration** — Minimize to the notification area. Double-click to restore. Tray context menu for Show, Lock, and Exit.
-- **Lock / credential wipe** — Lock button clears credentials from memory (SecureString, zeroed on disposal) and returns to the login screen.
-- **Smooth scrolling** — The tool grid uses frame-rate-synced lerp scrolling for fluid navigation.
-- **Single-instance enforcement** — Launching the shortcut while the app is already running (even when minimized to tray) brings the existing window to the foreground.
-- **Remember last username** — The login screen pre-fills the username from the previous session.
-- **Double-click protection** — Tool tiles are temporarily disabled after click to prevent duplicate launches.
+- **Verified sign-in** - The password is checked against a domain controller before the dashboard opens. A domain controller is located first (`DsGetDcName`), then verified with `LogonUser` / `LOGON32_LOGON_NETWORK`: Kerberos or NTLM, never clear text, and no cached-credential fallback, so an unreachable DC denies the login rather than passing it. Repeated wrong passwords are throttled so the tool cannot drive an account into AD lockout.
+- **LAPS lookup** - The LAPS tile searches all AD computers as you type. Get password decrypts the Windows LAPS password (`msLAPS-EncryptedPassword`, DPAPI-NG) and copies it to the clipboard, kept out of clipboard history and cleared after 30 seconds. Expire password now does what `Set-LapsADPasswordExpirationTime` does. Lookups run in-process under the admin credentials (`LOGON32_LOGON_NEW_CREDENTIALS`); if that account is not an authorized decryptor, decryption is retried as the logged-on Windows user.
+- **Credential-gated launch** - Sign in once with your domain admin account (UPN or SAM format). All MMC snap-ins are launched using `CreateProcessWithLogonW` with `LOGON_NETCREDENTIALS_ONLY` (equivalent to `runas /netonly`).
+- **Dynamic tool detection** - Automatically scans the system for installed `.msc` snap-ins and only shows available tools. Hit the refresh button to re-scan after installing new features.
+- **21 admin tools** - Covers both RSAT role administration tools (AD, DHCP, DNS, GPO, Print, Certificates, DFS) and built-in Windows tools (Services, Event Viewer, Task Scheduler, Computer Management, and more).
+- **System tray integration** - Minimize to the notification area. Double-click to restore. Tray context menu for Show, Lock, and Exit.
+- **Lock / credential wipe** - Lock button clears credentials from memory (SecureString, zeroed on disposal) and returns to the login screen.
+- **Smooth scrolling** - The tool grid uses frame-rate-synced lerp scrolling for fluid navigation.
+- **Single-instance enforcement** - Launching the shortcut while the app is already running (even when minimized to tray) brings the existing window to the foreground.
+- **Remember last username** - The login screen pre-fills the username from the previous session.
+- **Double-click protection** - Tool tiles are temporarily disabled after click to prevent duplicate launches.
 
 ---
 
@@ -51,7 +52,7 @@ These require the corresponding RSAT Windows capability to be installed:
 
 ### Built-in Windows Admin Tools
 
-Always available on Windows 10/11 — no additional installation required:
+Always available on Windows 10/11 - no additional installation required:
 
 | Tool | Snap-in |
 |---|---|
@@ -172,7 +173,7 @@ Admin-Toolbox/
 
 ## Security
 
-- Credentials are stored **in memory only** using `SecureString` — never written to disk, registry, or any persistent storage
+- Credentials are stored **in memory only** using `SecureString` - never written to disk, registry, or any persistent storage
 - The `SecureString` is zeroed and disposed on app exit, lock, or credential clear
 - The unmanaged BSTR used for `CreateProcessWithLogonW` is zeroed via `Marshal.ZeroFreeGlobalAllocUnicode` immediately after the API call
 - The app manifest requires administrator elevation; UAC fires once at launch

@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
         ExtendsContentIntoTitleBar="True"
-        Title="Admin Toolbox — Login"
+        Title="Admin Toolbox - Login"
         Width="420" Height="480"
         ResizeMode="NoResize"
         WindowStartupLocation="CenterScreen"
@@ -15,7 +15,7 @@
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <ui:TitleBar Grid.Row="0" Title="Admin Toolbox — Login" ShowMaximize="False"/>
+        <ui:TitleBar Grid.Row="0" Title="Admin Toolbox - Login" ShowMaximize="False"/>
 
         <Grid Grid.Row="1" Margin="32,0,32,32">
             <Grid.RowDefinitions>

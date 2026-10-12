@@ -83,7 +83,7 @@ public partial class LoginWindow : FluentWindow
         string? domain;
         if (raw.Contains('@'))
         {
-            // UPN format: user@domain — pass full UPN as username, no separate domain
+            // UPN format: user@domain - pass full UPN as username, no separate domain
             username = raw;
             domain   = null;
         }

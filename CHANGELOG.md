@@ -5,12 +5,28 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.0] - 2026-10-12
+
+### Added
+
+- LAPS tile and window - search AD computers as you type, see each Windows LAPS expiry, read the password, and expire it (same effect as `Set-LapsADPasswordExpirationTime`, with a confirmation prompt)
+- Get password decrypts `msLAPS-EncryptedPassword` with `NCryptUnprotectSecret` under a `LOGON32_LOGON_NEW_CREDENTIALS` token from the stored admin credentials, then copies it to the clipboard. The password is masked on screen with a reveal toggle
+- Decryption falls back to the logged-on Windows user when the admin account is not an authorized LAPS decryptor; that user can already run `Get-LapsADPassword`, so no right is gained
+- Copied passwords are flagged so Windows keeps them out of clipboard history and cloud clipboard, and are cleared after 30 seconds if still on the clipboard
+- LDAP traffic is signed and sealed (Kerberos/Negotiate); native plaintext buffers are zeroed before they are freed
+- New dependency: `System.DirectoryServices.Protocols` 9.0.20
+
+### Changed
+
+- The LAPS window closes when the toolbox is locked, exits, or is sent to the tray
+- Em dashes in UI texts, comments and docs replaced with hyphens
+
 ## [1.2.0] - 2026-08-19
 
 ### Added
 
-- Credential verification at sign-in — the password is now confirmed against a domain controller before the dashboard opens, instead of only being checked when a tool was launched. Uses `DsGetDcName` to locate a DC, then `LogonUser` with `LOGON32_LOGON_NETWORK` (Kerberos/NTLM, no clear text, no cached-credential fallback, so an unreachable DC fails closed)
-- Sign-in throttle — after three rejected passwords each further attempt is delayed, and the delay is not reset by locking the session, so the app cannot drive a domain admin account into AD lockout
+- Credential verification at sign-in - the password is now confirmed against a domain controller before the dashboard opens, instead of only being checked when a tool was launched. Uses `DsGetDcName` to locate a DC, then `LogonUser` with `LOGON32_LOGON_NETWORK` (Kerberos/NTLM, no clear text, no cached-credential fallback, so an unreachable DC fails closed)
+- Sign-in throttle - after three rejected passwords each further attempt is delayed, and the delay is not reset by locking the session, so the app cannot drive a domain admin account into AD lockout
 - Unknown domains, local machine accounts, and usernames without a domain are rejected by the DC lookup before any logon attempt, so they never touch an account's lockout counter
 - Busy indicator on the login window while the domain controller is contacted
 
@@ -34,9 +50,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Single-instance enforcement — launching the shortcut while the app is already running (even when minimized to tray) brings the existing window to the foreground instead of opening a new process
+- Single-instance enforcement - launching the shortcut while the app is already running (even when minimized to tray) brings the existing window to the foreground instead of opening a new process
 - Remember last used username across sessions (stored in `%LOCALAPPDATA%\AdminToolbox\`)
-- Double-click protection on tool tiles — buttons are temporarily disabled for 2 seconds after click to prevent duplicate launches
+- Double-click protection on tool tiles - buttons are temporarily disabled for 2 seconds after click to prevent duplicate launches
 
 ## [1.0.0] - 2025-07-22
 

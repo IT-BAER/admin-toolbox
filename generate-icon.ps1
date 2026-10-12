@@ -1,7 +1,7 @@
 <#
 .SYNOPSIS
     Generates Assets/AdminToolbox.ico (multi-resolution: 256, 64, 48, 32, 16 px)
-    using System.Drawing — no external tools required.
+    using System.Drawing - no external tools required.
 #>
 
 Add-Type -AssemblyName System.Drawing
@@ -90,7 +90,7 @@ function New-IconBitmap {
         [System.Drawing.Color]::FromArgb(245, 255, 255, 255), [float]($Size * 0.022))
     $outlinePen.LineJoin = [System.Drawing.Drawing2D.LineJoin]::Round
 
-    # Shield dimensions (large — overlaps gear ring)
+    # Shield dimensions (large - overlaps gear ring)
     [double]$shw   = $Size * 0.195    # half-width
     [double]$shTop = $Size * 0.225    # distance above cy to top
     [double]$shBot = $Size * 0.265    # distance below cy to tip
