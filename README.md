@@ -74,7 +74,7 @@ Always available on Windows 10/11 - no additional installation required:
 ## Prerequisites
 
 - **Windows 10 version 1809+** or **Windows 11** (x64)
-- [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0) (x64) - the release installer does not include it
+- .NET 10 runtime is bundled (self-contained publish)
 - Administrator rights (required for `CreateProcessWithLogonW` and RSAT installation)
 
 ---
@@ -114,7 +114,7 @@ AdminToolbox-Setup.exe /VERYSILENT /TASKS=""
 AdminToolbox-Setup.exe /VERYSILENT /SUPPRESSMSGBOXES /LOG="C:\temp\install.log"
 ```
 
-Available `/TASKS` values: `rsat\ad`, `rsat\dhcp`, `rsat\dns`, `rsat\gpo`, `rsat\print`, `rsat\cert`, `rsat\fileservices`
+Available `/TASKS` values: `rsat\ad`, `rsat\dhcp`, `rsat\dns`, `rsat\gpo`, `rsat\print`, `rsat\cert`, `rsat\filesvcs`
 
 ---
 
@@ -189,7 +189,7 @@ Admin-Toolbox/
 | UI Framework | WPF + WPF UI (Lepo) | 4.2.0 |
 | Credential API | CreateProcessWithLogonW | P/Invoke |
 | Installer | Inno Setup | 6 |
-| Publish | Framework-dependent (release installer) | x64 |
+| Publish | Self-contained, single-file | x64 |
 
 ---
 

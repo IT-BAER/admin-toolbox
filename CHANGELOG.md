@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.4.0] - 2026-12-21
 
 ### Added
 
@@ -13,13 +13,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Target framework is .NET 10, because .NET 9 is out of support since 10 November 2026. The release installer needs the .NET 10 Desktop Runtime (x64)
+- Target framework is .NET 10, because .NET 9 is out of support since 10 November 2026
+- The installer includes the .NET runtime, so no separate runtime install is needed. It grows from about 4 MB to about 50 MB
+- The RSAT options are not offered on Windows Home, which does not support RSAT. The Local Users tile is hidden there too
 - `System.DirectoryServices.Protocols` 10.0.16
 
 ### Fixed
 
 - Closing the login window left a hidden process that blocked every later start. The app now exits
-- README said the .NET runtime is bundled; the release installer does not include it
+- Starting the app while it was already running crashed the second process in the background
+- Closing the login window during the domain check no longer continues the sign-in
+- Installer showed German texts in the English setup
+- Tool tiles and dashboard buttons have names for screen readers
+- README named the wrong silent-install task for the file services tools; it is `rsat\filesvcs`
 
 ## [1.3.1] - 2026-10-12
 

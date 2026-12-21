@@ -23,6 +23,7 @@ public partial class LoginWindow : FluentWindow
     private static DateTime _nextAttemptAllowedUtc = DateTime.MinValue;
 
     private bool _busy;
+    private bool _closed;
 
     public LoginWindow(bool isLockout = false)
     {
@@ -47,6 +48,7 @@ public partial class LoginWindow : FluentWindow
         // ShutdownMode is OnExplicitShutdown here, so closing without a sign-in must end the process.
         Closed += (_, _) =>
         {
+            _closed = true;
             if (!CredentialStore.Instance.HasCredentials && !CredentialStore.Instance.IsLocalMode)
                 Application.Current.Shutdown();
         };
@@ -131,6 +133,9 @@ public partial class LoginWindow : FluentWindow
             // This is a correctness gate, not a privilege boundary: AD still authorizes every launched tool.
             var result = await CredentialValidator.ValidateAsync(username, domain, secPwd);
 
+            // The window was closed during the check; the app is already shutting down.
+            if (_closed) return;
+
             if (!result.IsSuccess)
             {
                 if (result.Status == CredentialCheckStatus.InvalidCredentials)
@@ -163,8 +168,11 @@ public partial class LoginWindow : FluentWindow
         {
             Directory.CreateDirectory(SettingsDir);
             File.WriteAllText(LastUserFile, raw);
-            File.Delete(LocalModeFile);
         }
+        catch { /* non-critical */ }
+
+        // Separate from the username: a write failure there must not keep local mode active
+        try { File.Delete(LocalModeFile); }
         catch { /* non-critical */ }
 
         App.ShowDashboard();

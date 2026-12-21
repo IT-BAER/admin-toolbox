@@ -48,6 +48,7 @@
                     <ui:Button x:Name="RefreshButton"
                             Click="RefreshButton_Click"
                             ToolTip="Refresh detected RSAT tools"
+                            AutomationProperties.Name="{Binding ToolTip, RelativeSource={RelativeSource Self}}"
                             Appearance="Secondary"
                             Padding="8,6" Margin="0,0,4,0">
                         <ui:SymbolIcon Symbol="ArrowSync24" FontSize="14"/>
@@ -55,6 +56,7 @@
                     <ui:Button x:Name="LockButton"
                             Click="LockButton_Click"
                             ToolTip="Lock - clear credentials from memory"
+                            AutomationProperties.Name="{Binding ToolTip, RelativeSource={RelativeSource Self}}"
                             Appearance="Secondary"
                             Padding="8,6" Margin="0,0,4,0">
                         <ui:SymbolIcon x:Name="LockIcon" Symbol="LockClosed24" FontSize="14"/>
@@ -80,6 +82,7 @@
                                 Margin="8"
                                 Click="ToolButton_Click"
                                 Tag="{Binding}"
+                                AutomationProperties.Name="{Binding Name}"
                                 ToolTip="{Binding Description}">
                             <Button.Template>
                                 <ControlTemplate TargetType="Button">

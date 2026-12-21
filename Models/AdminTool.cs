@@ -39,12 +39,20 @@ public sealed record AdminTool(
         new("Security Policy",  "Local Security Policy",               @"%SystemRoot%\system32\secpol.msc",            "\uE72E"),
     };
 
-    /// <summary>Returns only the tools whose .msc file exists on this machine.</summary>
+    /// <summary>Windows Home ships lusrmgr.msc, but the snap-in refuses to run there.</summary>
+    private static bool IsWindowsHome =>
+        Microsoft.Win32.Registry.GetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion", "EditionID", null)
+            is string edition && edition.StartsWith("Core", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Returns only the tools that can run on this machine.</summary>
     public static List<AdminTool> GetInstalled()
     {
         var result = new List<AdminTool>();
         foreach (var tool in Known)
         {
+            if (tool.MscPath.EndsWith("lusrmgr.msc") && IsWindowsHome)
+                continue;
+
             var expanded = Environment.ExpandEnvironmentVariables(tool.MscPath);
             if (System.IO.File.Exists(expanded))
                 result.Add(tool);

@@ -33,6 +33,10 @@ public partial class App : Application
 
         if (!createdNew)
         {
+            // Not the owner: OnExit must not release this mutex
+            _singleInstanceMutex.Dispose();
+            _singleInstanceMutex = null;
+
             // Another instance is already running - signal it to show
             ActivateExistingInstance();
             Shutdown(0);

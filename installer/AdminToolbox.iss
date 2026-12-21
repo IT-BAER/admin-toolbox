@@ -5,7 +5,7 @@
 ; ============================================================
 
 #define AppName      "Admin Toolbox"
-#define AppVersion   "1.3.1"
+#define AppVersion   "1.4.0"
 #define AppPublisher "IT-BAER"
 #define AppExeName   "AdminToolbox.exe"
 #define AppGuid      "{{A7B3C2D1-4E5F-4A6B-8C9D-0E1F2A3B4C5D}"
@@ -43,12 +43,31 @@ CreateUninstallRegKey=yes
 Name: "german";  MessagesFile: "compiler:Languages\German.isl"
 Name: "english"; MessagesFile: "compiler:Default.isl"
 
+[CustomMessages]
+german.RsatTask=RSAT-Features installieren
+english.RsatTask=Install RSAT features
+german.RsatGroup=Zusätzliche Features:
+english.RsatGroup=Additional features:
+german.RsatStatus=Installiere ausgewählte RSAT-Features...
+english.RsatStatus=Installing the selected RSAT features...
+german.LaunchApp={#AppName} jetzt starten
+english.LaunchApp=Launch {#AppName} now
+
 [Dirs]
 ; Explicitly track the parent "IT-BAER" folder so Inno Setup removes it
 ; (if empty) when the application is uninstalled.
 Name: "{autopf}\IT-BAER"
 ; Same for the Start Menu parent group
 Name: "{commonprograms}\IT-BAER"
+
+[InstallDelete]
+; Versions up to 1.3.1 were not single-file; remove their loose assemblies.
+Type: files; Name: "{app}\AdminToolbox.dll"
+Type: files; Name: "{app}\AdminToolbox.deps.json"
+Type: files; Name: "{app}\AdminToolbox.runtimeconfig.json"
+Type: files; Name: "{app}\Wpf.Ui.dll"
+Type: files; Name: "{app}\Wpf.Ui.Abstractions.dll"
+Type: files; Name: "{app}\System.DirectoryServices.Protocols.dll"
 
 [Files]
 ; All publish output (EXE + WPF native DLLs) - wildcard so it works regardless
@@ -66,23 +85,23 @@ Name: "{group}\{#AppName}";  Filename: "{app}\{#AppExeName}"
 Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExeName}"
 
 [Tasks]
-; RSAT feature installation checkboxes
-Name: "rsat";                Description: "RSAT-Features installieren"; GroupDescription: "Zusätzliche Features:"; Flags: checkablealone
-Name: "rsat\ad";             Description: "Active Directory (Users, Domains, Sites)";  Flags: checkedonce
-Name: "rsat\dhcp";           Description: "DHCP Server Management";                     Flags: checkedonce
-Name: "rsat\dns";            Description: "DNS Server Management";                      Flags: checkedonce
-Name: "rsat\gpo";            Description: "Group Policy Management";                    Flags: checkedonce
-Name: "rsat\print";          Description: "Print Management";                           Flags: checkedonce
-Name: "rsat\cert";           Description: "Certificate Services (CA, Templates)";       Flags: checkedonce
-Name: "rsat\filesvcs";       Description: "File Services (DFS, Shared Folders)";        Flags: checkedonce
+; RSAT feature installation checkboxes. Windows Home does not support RSAT.
+Name: "rsat";                Description: "{cm:RsatTask}"; GroupDescription: "{cm:RsatGroup}"; Flags: checkablealone; Check: not IsWindowsHome
+Name: "rsat\ad";             Description: "Active Directory (Users, Domains, Sites)";  Flags: checkedonce; Check: not IsWindowsHome
+Name: "rsat\dhcp";           Description: "DHCP Server Management";                     Flags: checkedonce; Check: not IsWindowsHome
+Name: "rsat\dns";            Description: "DNS Server Management";                      Flags: checkedonce; Check: not IsWindowsHome
+Name: "rsat\gpo";            Description: "Group Policy Management";                    Flags: checkedonce; Check: not IsWindowsHome
+Name: "rsat\print";          Description: "Print Management";                           Flags: checkedonce; Check: not IsWindowsHome
+Name: "rsat\cert";           Description: "Certificate Services (CA, Templates)";       Flags: checkedonce; Check: not IsWindowsHome
+Name: "rsat\filesvcs";       Description: "File Services (DFS, Shared Folders)";        Flags: checkedonce; Check: not IsWindowsHome
 
 [Run]
 ; Install selected RSAT features silently after files are in place
 Filename: "powershell.exe"; \
   Parameters: "-NonInteractive -NoProfile -ExecutionPolicy Bypass -File ""{app}\install-rsat.ps1"" -Features ""{code:GetSelectedRsatFeatures}"""; \
   Flags: runhidden waituntilterminated; \
-  StatusMsg: "Installiere ausgewählte RSAT-Features..."; \
-  Description: "RSAT-Features installieren"; \
+  StatusMsg: "{cm:RsatStatus}"; \
+  Description: "{cm:RsatTask}"; \
   Check: AnyRsatTaskSelected
 
 ; Offer to launch immediately after install
@@ -90,7 +109,7 @@ Filename: "powershell.exe"; \
 ; ShellExecuteEx handles the elevation handoff correctly; CreateProcess does not.
 Filename: "{app}\{#AppExeName}"; \
   Flags: nowait postinstall skipifsilent shellexec; \
-  Description: "{#AppName} jetzt starten"
+  Description: "{cm:LaunchApp}"
 
 [UninstallRun]
 ; On uninstall, do NOT remove RSAT - they may be used by other tools.
@@ -100,6 +119,14 @@ Filename: "{app}\{#AppExeName}"; \
 // -------------------------------------------------------
 // RSAT task → feature-name mapping
 // -------------------------------------------------------
+function IsWindowsHome(): Boolean;
+var
+  Edition: String;
+begin
+  Result := RegQueryStringValue(HKLM, 'SOFTWARE\Microsoft\Windows NT\CurrentVersion', 'EditionID', Edition)
+            and (Pos('Core', Edition) = 1);
+end;
+
 function GetSelectedRsatFeatures(Param: String): String;
 var
   Features: String;
