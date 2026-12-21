@@ -57,7 +57,7 @@
                             ToolTip="Lock - clear credentials from memory"
                             Appearance="Secondary"
                             Padding="8,6" Margin="0,0,4,0">
-                        <ui:SymbolIcon Symbol="LockClosed24" FontSize="14"/>
+                        <ui:SymbolIcon x:Name="LockIcon" Symbol="LockClosed24" FontSize="14"/>
                     </ui:Button>
                 </StackPanel>
             </Grid>

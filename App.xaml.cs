@@ -61,7 +61,15 @@ public partial class App : Application
         // Prevent any window from auto-showing before login completes
         ShutdownMode = ShutdownMode.OnExplicitShutdown;
 
-        ShowLoginWindow();
+        if (LoginWindow.IsLocalModeRemembered)
+        {
+            CredentialStore.Instance.UseLocalMode();
+            ShowDashboard();
+        }
+        else
+        {
+            ShowLoginWindow();
+        }
     }
 
     private void ListenForShowSignal()
@@ -107,6 +115,14 @@ public partial class App : Application
     {
         var login = new LoginWindow(isLockout);
         login.Show();
+    }
+
+    internal static void ShowDashboard()
+    {
+        new MainWindow().Show();
+
+        // Switch shutdown mode now that the main window is open
+        Current.ShutdownMode = ShutdownMode.OnLastWindowClose;
     }
 
     protected override void OnExit(ExitEventArgs e)

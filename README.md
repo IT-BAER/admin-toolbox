@@ -3,7 +3,7 @@
 
 A unified Windows desktop dashboard for launching RSAT and built-in administration tools under domain admin credentials - sign in once, launch everything.
 
-Built with WPF (.NET 9) and [WPF UI](https://github.com/lepoco/wpfui) for a native Windows 11 Fluent Design look and feel.
+Built with WPF (.NET 10) and [WPF UI](https://github.com/lepoco/wpfui) for a native Windows 11 Fluent Design look and feel.
 
 ---
 
@@ -20,6 +20,7 @@ Built with WPF (.NET 9) and [WPF UI](https://github.com/lepoco/wpfui) for a nati
 - **Verified sign-in** - The password is checked against a domain controller before the dashboard opens. A domain controller is located first (`DsGetDcName`), then verified with `LogonUser` / `LOGON32_LOGON_NETWORK`: Kerberos or NTLM, never clear text, and no cached-credential fallback, so an unreachable DC denies the login rather than passing it. Repeated wrong passwords are throttled so the tool cannot drive an account into AD lockout.
 - **LAPS lookup** - The LAPS tile searches all AD computers as you type. Get password decrypts the Windows LAPS password (`msLAPS-EncryptedPassword`, DPAPI-NG) and copies it to the clipboard, kept out of clipboard history and cleared after 30 seconds. Expire password now does what `Set-LapsADPasswordExpirationTime` does. Lookups run in-process under the admin credentials (`LOGON32_LOGON_NEW_CREDENTIALS`); if that account is not an authorized decryptor, decryption is retried as the logged-on Windows user.
 - **Credential-gated launch** - Sign in once with your domain admin account (UPN or SAM format). All MMC snap-ins are launched using `CreateProcessWithLogonW` with `LOGON_NETCREDENTIALS_ONLY` (equivalent to `runas /netonly`).
+- **Local mode** - "Use on this PC without sign-in" on the login screen skips the domain sign-in and starts the tools as the current Windows user, for PCs without a domain. The choice is remembered, so the next start opens the dashboard directly. The LAPS tile is hidden in this mode. The key button in the dashboard goes back to the domain sign-in.
 - **Dynamic tool detection** - Automatically scans the system for installed `.msc` snap-ins and only shows available tools. Hit the refresh button to re-scan after installing new features.
 - **21 admin tools** - Covers both RSAT role administration tools (AD, DHCP, DNS, GPO, Print, Certificates, DFS) and built-in Windows tools (Services, Event Viewer, Task Scheduler, Computer Management, and more).
 - **System tray integration** - Minimize to the notification area. Double-click to restore. Tray context menu for Show, Lock, and Exit.
@@ -73,7 +74,7 @@ Always available on Windows 10/11 - no additional installation required:
 ## Prerequisites
 
 - **Windows 10 version 1809+** or **Windows 11** (x64)
-- .NET 9 runtime is bundled (self-contained publish)
+- [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0) (x64) - the release installer does not include it
 - Administrator rights (required for `CreateProcessWithLogonW` and RSAT installation)
 
 ---
@@ -121,7 +122,7 @@ Available `/TASKS` values: `rsat\ad`, `rsat\dhcp`, `rsat\dns`, `rsat\gpo`, `rsat
 
 ### Requirements
 
-- [.NET 9 SDK](https://dotnet.microsoft.com/download/dotnet/9.0)
+- [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
 - [Inno Setup 6](https://jrsoftware.org/isinfo.php) (auto-installed via winget if missing)
 
 ### One-Click Build
@@ -148,7 +149,7 @@ dotnet publish AdminToolbox.csproj -c Release -r win-x64 --self-contained true -
 
 ```
 Admin-Toolbox/
-├── AdminToolbox.csproj        # .NET 9 WPF project
+├── AdminToolbox.csproj        # .NET 10 WPF project
 ├── app.manifest               # UAC elevation (requireAdministrator)
 ├── App.xaml / App.xaml.cs     # Application startup, global error handler
 ├── GlobalUsings.cs            # WPF/WinForms type disambiguation
@@ -184,11 +185,11 @@ Admin-Toolbox/
 
 | Category | Technology | Version |
 |---|---|---|
-| Runtime | .NET | 9.0 |
+| Runtime | .NET | 10.0 |
 | UI Framework | WPF + WPF UI (Lepo) | 4.2.0 |
 | Credential API | CreateProcessWithLogonW | P/Invoke |
 | Installer | Inno Setup | 6 |
-| Publish | Self-contained, single-file | x64 |
+| Publish | Framework-dependent (release installer) | x64 |
 
 ---
 

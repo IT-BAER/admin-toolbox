@@ -13,6 +13,10 @@ public partial class LoginWindow : FluentWindow
     private static readonly string SettingsDir =
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AdminToolbox");
     private static readonly string LastUserFile = Path.Combine(SettingsDir, "lastuser.txt");
+    private static readonly string LocalModeFile = Path.Combine(SettingsDir, "localmode");
+
+    /// <summary>True when local mode was chosen last; the next start then skips the login window.</summary>
+    internal static bool IsLocalModeRemembered => File.Exists(LocalModeFile);
 
     /// <summary>Consecutive failed checks, kept across lock/unlock so the throttle cannot be reset by locking.</summary>
     private static int _failedAttempts;
@@ -25,7 +29,12 @@ public partial class LoginWindow : FluentWindow
         InitializeComponent();
 
         if (isLockout)
+        {
             SubtitleText.Text = "Session locked. Re-enter your password to continue.";
+
+            // The process is elevated: local mode here would hand admin tools to anyone at a locked toolbox.
+            LocalModeButton.Visibility = Visibility.Collapsed;
+        }
 
         // Restore last used username
         try
@@ -34,6 +43,13 @@ public partial class LoginWindow : FluentWindow
                 UsernameBox.Text = File.ReadAllText(LastUserFile).Trim();
         }
         catch { /* non-critical */ }
+
+        // ShutdownMode is OnExplicitShutdown here, so closing without a sign-in must end the process.
+        Closed += (_, _) =>
+        {
+            if (!CredentialStore.Instance.HasCredentials && !CredentialStore.Instance.IsLocalMode)
+                Application.Current.Shutdown();
+        };
 
         Loaded += (_, _) =>
         {
@@ -147,14 +163,27 @@ public partial class LoginWindow : FluentWindow
         {
             Directory.CreateDirectory(SettingsDir);
             File.WriteAllText(LastUserFile, raw);
+            File.Delete(LocalModeFile);
         }
         catch { /* non-critical */ }
 
-        var main = new MainWindow();
-        main.Show();
+        App.ShowDashboard();
+        Close();
+    }
 
-        // Switch shutdown mode now that the main window is open
-        Application.Current.ShutdownMode = ShutdownMode.OnLastWindowClose;
+    private void LocalModeButton_Click(object sender, RoutedEventArgs e)
+    {
+        CredentialStore.Instance.UseLocalMode();
+
+        // Remember the choice for the next start
+        try
+        {
+            Directory.CreateDirectory(SettingsDir);
+            File.WriteAllText(LocalModeFile, string.Empty);
+        }
+        catch { /* non-critical */ }
+
+        App.ShowDashboard();
         Close();
     }
 
@@ -177,6 +206,7 @@ public partial class LoginWindow : FluentWindow
         _busy = busy;
         BusyPanel.Visibility = busy ? Visibility.Visible : Visibility.Collapsed;
         SignInButton.IsEnabled = !busy;
+        LocalModeButton.IsEnabled = !busy;
         UsernameBox.IsEnabled  = !busy;
         PasswordBox.IsEnabled  = !busy;
     }

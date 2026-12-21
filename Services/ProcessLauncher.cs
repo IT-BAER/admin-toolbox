@@ -1,5 +1,7 @@
 using AdminToolbox.Models;
 using System.ComponentModel;
+using System.Diagnostics;
+using System.IO;
 using System.Runtime.InteropServices;
 using System.Security;
 
@@ -16,12 +18,24 @@ public static class ProcessLauncher
 {
     public static void Launch(AdminTool tool)
     {
+        // Expand msc path (e.g. %SystemRoot%)
+        var mscExpanded = Environment.ExpandEnvironmentVariables(tool.MscPath);
+
         var store = CredentialStore.Instance;
+        if (store.IsLocalMode)
+        {
+            // The app is elevated by its manifest, so the child inherits the admin token.
+            using var process = Process.Start(new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "mmc.exe"))
+            {
+                ArgumentList = { mscExpanded },
+                UseShellExecute = false
+            });
+            return;
+        }
+
         if (!store.HasCredentials)
             throw new InvalidOperationException("No credentials stored.");
 
-        // Expand msc path (e.g. %SystemRoot%)
-        var mscExpanded = Environment.ExpandEnvironmentVariables(tool.MscPath);
         var commandLine = $"mmc.exe \"{mscExpanded}\"";
 
         // GetPassword returns the stored reference - we do NOT own it, so no using/dispose.

@@ -26,6 +26,9 @@ public sealed class CredentialStore : IDisposable
     /// <summary>Display label for the UI (full original input).</summary>
     public string? DisplayName { get; private set; }
 
+    /// <summary>Tools run as the current Windows user; no credentials are held.</summary>
+    public bool IsLocalMode { get; private set; }
+
     public bool HasCredentials => !_disposed && _password is not null;
 
     /// <summary>Store credentials. Any previously held password is zeroed first.</summary>
@@ -38,6 +41,16 @@ public sealed class CredentialStore : IDisposable
         DisplayName = displayName;
         _password = password.Copy();
         _password.MakeReadOnly();
+        IsLocalMode = false;
+    }
+
+    /// <summary>Switch to local mode. Any previously held password is zeroed first.</summary>
+    public void UseLocalMode()
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        Clear();
+        IsLocalMode = true;
+        DisplayName = $"{Environment.UserDomainName}\\{Environment.UserName}";
     }
 
     /// <summary>Returns the stored SecureString. Caller must NOT dispose it.</summary>
@@ -55,6 +68,7 @@ public sealed class CredentialStore : IDisposable
         Username = null;
         Domain = null;
         DisplayName = null;
+        IsLocalMode = false;
     }
 
     public void Dispose()

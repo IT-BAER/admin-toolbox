@@ -5,6 +5,22 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Local mode - "Use on this PC without sign-in" on the login window starts the tools as the current Windows user, without a domain account. The choice is remembered for the next start and cleared by a domain sign-in. The LAPS tile is hidden, and the lock screen does not offer the mode because the app runs elevated
+
+### Changed
+
+- Target framework is .NET 10, because .NET 9 is out of support since 10 November 2026. The release installer needs the .NET 10 Desktop Runtime (x64)
+- `System.DirectoryServices.Protocols` 10.0.16
+
+### Fixed
+
+- Closing the login window left a hidden process that blocked every later start. The app now exits
+- README said the .NET runtime is bundled; the release installer does not include it
+
 ## [1.3.1] - 2026-10-12
 
 ### Fixed

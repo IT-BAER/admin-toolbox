@@ -19,12 +19,23 @@ public partial class MainWindow : FluentWindow
     private bool _reallyExit;
     private LapsWindow? _lapsWindow;
 
+    private const string SignInText = "Sign in with a domain account";
+
     public MainWindow()
     {
         InitializeComponent();
 
         RefreshToolList();
-        UserLabel.Text = $"Signed in as: {CredentialStore.Instance.DisplayName}";
+        if (CredentialStore.Instance.IsLocalMode)
+        {
+            UserLabel.Text = $"Local mode: {CredentialStore.Instance.DisplayName}";
+            LockButton.ToolTip = SignInText;
+            LockIcon.Symbol = SymbolRegular.PersonKey20;
+        }
+        else
+        {
+            UserLabel.Text = $"Signed in as: {CredentialStore.Instance.DisplayName}";
+        }
 
         // Set window icon from the Content file (avoids XAML pack-URI resource requirement)
         var icoPath = System.IO.Path.Combine(AppContext.BaseDirectory, "Assets", "AdminToolbox.ico");
@@ -50,7 +61,7 @@ public partial class MainWindow : FluentWindow
         var menu = new Forms.ContextMenuStrip();
         menu.Items.Add("Show Admin Toolbox",  null, (_, _) => RestoreFromTray());
         menu.Items.Add(new Forms.ToolStripSeparator());
-        menu.Items.Add("Lock (clear credentials)", null, (_, _) => Dispatcher.Invoke(DoLock));
+        menu.Items.Add(CredentialStore.Instance.IsLocalMode ? SignInText : "Lock (clear credentials)", null, (_, _) => Dispatcher.Invoke(DoLock));
         menu.Items.Add(new Forms.ToolStripSeparator());
         menu.Items.Add("Exit", null, (_, _) => Dispatcher.Invoke(DoExit));
 
@@ -108,14 +119,19 @@ public partial class MainWindow : FluentWindow
     private void DoLock()
     {
         RestoreFromTray();
-        Dispatcher.Invoke(() =>
-        {
-            _reallyExit = true;
-            CredentialStore.Instance.Clear();
-            Application.Current.ShutdownMode = ShutdownMode.OnExplicitShutdown;
-            App.ShowLoginWindow(isLockout: true);
-            Close();
-        });
+        Dispatcher.Invoke(ReturnToLogin);
+    }
+
+    private void ReturnToLogin()
+    {
+        // Local mode holds no credentials, so there is no session to lock.
+        var isLockout = !CredentialStore.Instance.IsLocalMode;
+
+        _reallyExit = true;
+        CredentialStore.Instance.Clear();
+        Application.Current.ShutdownMode = ShutdownMode.OnExplicitShutdown;
+        App.ShowLoginWindow(isLockout);
+        Close();
     }
 
     private void DoExit()
@@ -135,7 +151,8 @@ public partial class MainWindow : FluentWindow
     {
         var tools = AdminTool.GetInstalled();
         StatusBar.Text = $"{tools.Count} of {AdminTool.Known.Count} RSAT tools detected.";
-        tools.Insert(0, AdminTool.Laps);
+        if (!CredentialStore.Instance.IsLocalMode)
+            tools.Insert(0, AdminTool.Laps);
         ToolsItemsControl.ItemsSource = tools;
     }
 
@@ -246,14 +263,7 @@ public partial class MainWindow : FluentWindow
     // -----------------------------------------------------------------------
     // Lock button (title bar)
     // -----------------------------------------------------------------------
-    private void LockButton_Click(object sender, RoutedEventArgs e)
-    {
-        _reallyExit = true;
-        CredentialStore.Instance.Clear();
-        Application.Current.ShutdownMode = ShutdownMode.OnExplicitShutdown;
-        App.ShowLoginWindow(isLockout: true);
-        Close();
-    }
+    private void LockButton_Click(object sender, RoutedEventArgs e) => ReturnToLogin();
 
     // -----------------------------------------------------------------------
     // Window closing - hide to tray unless we really want to exit

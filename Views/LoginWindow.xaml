@@ -4,7 +4,7 @@
         xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
         ExtendsContentIntoTitleBar="True"
         Title="Admin Toolbox - Login"
-        Width="420" Height="480"
+        Width="420" Height="528"
         ResizeMode="NoResize"
         WindowStartupLocation="CenterScreen"
         Background="{DynamicResource ApplicationBackgroundBrush}">
@@ -26,6 +26,7 @@
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
 
@@ -89,6 +90,17 @@
                     FontSize="14"
                     Appearance="Primary"
                     Click="SignInButton_Click"/>
+
+            <!-- Local mode -->
+            <ui:Button x:Name="LocalModeButton"
+                    Grid.Row="8"
+                    Content="Use on this PC without sign-in"
+                    ToolTip="Start the tools as the current Windows user. LAPS needs a domain sign-in."
+                    HorizontalAlignment="Stretch"
+                    Padding="0,8"
+                    Margin="0,8,0,0"
+                    Appearance="Secondary"
+                    Click="LocalModeButton_Click"/>
         </Grid>
     </Grid>
 </ui:FluentWindow>
