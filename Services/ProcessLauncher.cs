@@ -22,8 +22,8 @@ public static class ProcessLauncher
 
     public static void Launch(AdminTool tool)
     {
-        // Expand msc path (e.g. %SystemRoot%)
-        var mscExpanded = Environment.ExpandEnvironmentVariables(tool.MscPath);
+        // Not expanded from %SystemRoot%: the user can change that variable, and this path is started elevated.
+        var mscExpanded = Path.Combine(Environment.SystemDirectory, Path.GetFileName(tool.MscPath));
 
         if (tool.RequiresLocalAdmin && !Environment.IsPrivilegedProcess)
         {
