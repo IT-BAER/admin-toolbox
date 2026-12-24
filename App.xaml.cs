@@ -14,7 +14,9 @@ public partial class App : Application
     private Thread? _signalListenerThread;
 
     private const string MutexName = "AdminToolbox_SingleInstance_IT-BAER";
+    // Separate name per elevation level: an elevated start must not hand over to a non-elevated instance.
     private const string EventName = "AdminToolbox_ShowExisting_IT-BAER";
+    private const string AdminEventName = EventName + "_Admin";
 
     [DllImport("user32.dll")]
     private static extern bool SetForegroundWindow(IntPtr hWnd);
@@ -29,7 +31,18 @@ public partial class App : Application
 
     protected override void OnStartup(StartupEventArgs e)
     {
-        _singleInstanceMutex = new Mutex(true, MutexName, out bool createdNew);
+        bool createdNew;
+        try
+        {
+            _singleInstanceMutex = new Mutex(true, MutexName, out createdNew);
+        }
+        catch (UnauthorizedAccessException)
+        {
+            // An elevated instance or another user's instance owns the mutex.
+            ShowRunningWithOtherRights();
+            Shutdown(0);
+            return;
+        }
 
         if (!createdNew)
         {
@@ -44,7 +57,8 @@ public partial class App : Application
         }
 
         // Listen for activation signals from subsequent instances
-        _showSignal = new EventWaitHandle(false, EventResetMode.AutoReset, EventName);
+        _showSignal = new EventWaitHandle(false, EventResetMode.AutoReset,
+            Environment.IsPrivilegedProcess ? AdminEventName : EventName);
         _signalListenerThread = new Thread(ListenForShowSignal) { IsBackground = true };
         _signalListenerThread.Start();
 
@@ -140,15 +154,40 @@ public partial class App : Application
         base.OnExit(e);
     }
 
+    private static void ShowRunningWithOtherRights() =>
+        System.Windows.MessageBox.Show(
+            "Admin Toolbox is already running with different rights.\n\nExit it first (right-click its icon in the notification area, then Exit, or close its login window) and start it again.",
+            "Admin Toolbox",
+            System.Windows.MessageBoxButton.OK,
+            System.Windows.MessageBoxImage.Information);
+
+    private static bool Signal(string eventName)
+    {
+        if (!EventWaitHandle.TryOpenExisting(eventName, out var signal))
+            return false;
+        using (signal)
+            return signal.Set();
+    }
+
     private static void ActivateExistingInstance()
     {
         // Signal the first instance to restore its window
         try
         {
-            using var signal = EventWaitHandle.OpenExisting(EventName);
-            signal.Set();
+            if (Signal(AdminEventName) || (!Environment.IsPrivilegedProcess && Signal(EventName)))
+                return;
         }
-        catch (WaitHandleCannotBeOpenedException)
+        catch (UnauthorizedAccessException)
+        {
+            ShowRunningWithOtherRights();
+            return;
+        }
+
+        if (Environment.IsPrivilegedProcess)
+        {
+            ShowRunningWithOtherRights();
+        }
+        else
         {
             // Fallback: try to find and activate via window handle
             var currentProcess = System.Diagnostics.Process.GetCurrentProcess();

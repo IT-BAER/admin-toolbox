@@ -5,7 +5,8 @@ public sealed record AdminTool(
     string Name,
     string Description,
     string MscPath,
-    string IconGlyph)
+    string IconGlyph,
+    bool RequiresLocalAdmin = false)
 {
     /// <summary>Built-in tile that opens the LAPS window instead of an MMC snap-in.</summary>
     public static readonly AdminTool Laps = new("LAPS", "Local admin passwords (Windows LAPS)", "", "");
@@ -30,13 +31,13 @@ public sealed record AdminTool(
         new("Event Viewer",     "Windows Event Viewer",                @"%SystemRoot%\system32\eventvwr.msc",          "\uE783"),
         new("Services",         "Windows Services",                    @"%SystemRoot%\system32\services.msc",          "\uE912"),
         new("Task Scheduler",   "Task Scheduler",                      @"%SystemRoot%\system32\taskschd.msc",          "\uE823"),
-        new("Disk Mgmt",        "Disk Management",                     @"%SystemRoot%\system32\diskmgmt.msc",          "\uEDA2"),
+        new("Disk Mgmt",        "Disk Management",                     @"%SystemRoot%\system32\diskmgmt.msc",          "\uEDA2", RequiresLocalAdmin: true),
         new("Device Mgr",       "Device Manager",                      @"%SystemRoot%\system32\devmgmt.msc",           "\uE772"),
         new("Shared Folders",   "Shared Folders",                      @"%SystemRoot%\system32\fsmgmt.msc",            "\uE8B7"),
         new("Local Users",      "Local Users and Groups",              @"%SystemRoot%\system32\lusrmgr.msc",           "\uE77B"),
-        new("Firewall",         "Windows Firewall (Advanced)",         @"%SystemRoot%\system32\wf.msc",                "\uE83D"),
-        new("Local GPO",        "Local Group Policy Editor",           @"%SystemRoot%\system32\gpedit.msc",            "\uE8C8"),
-        new("Security Policy",  "Local Security Policy",               @"%SystemRoot%\system32\secpol.msc",            "\uE72E"),
+        new("Firewall",         "Windows Firewall (Advanced)",         @"%SystemRoot%\system32\wf.msc",                "\uE83D", RequiresLocalAdmin: true),
+        new("Local GPO",        "Local Group Policy Editor",           @"%SystemRoot%\system32\gpedit.msc",            "\uE8C8", RequiresLocalAdmin: true),
+        new("Security Policy",  "Local Security Policy",               @"%SystemRoot%\system32\secpol.msc",            "\uE72E", RequiresLocalAdmin: true),
     };
 
     /// <summary>Windows Home ships lusrmgr.msc, but the snap-in refuses to run there.</summary>

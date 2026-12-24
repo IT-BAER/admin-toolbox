@@ -236,6 +236,10 @@ public partial class MainWindow : FluentWindow
             ProcessLauncher.Launch(tool);
             StatusBar.Text = $"{tool.Name} launched successfully.";
         }
+        catch (System.ComponentModel.Win32Exception ex) when (ex.NativeErrorCode == 1223) // ERROR_CANCELLED
+        {
+            StatusBar.Text = $"{tool.Name} was not started: the UAC prompt was cancelled.";
+        }
         catch (Exception ex)
         {
             StatusBar.Text = $"Failed to launch {tool.Name}.";

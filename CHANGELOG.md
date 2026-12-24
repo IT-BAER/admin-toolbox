@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.4.1] - 2026-12-24
+
+### Changed
+
+- The app starts without local administrator rights and without a UAC prompt, also for local administrators. Only Firewall, Local GPO, Security Policy and Disk Mgmt start elevated, through UAC and without the domain sign-in. Changes to the local PC in the other tools need "Run as administrator" on the app
+- "Run as administrator" while the app runs normally shows a message that asks to exit it first
+
 ## [1.4.0] - 2026-12-21
 
 ### Added

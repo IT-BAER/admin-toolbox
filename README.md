@@ -26,7 +26,7 @@ Built with WPF (.NET 10) and [WPF UI](https://github.com/lepoco/wpfui) for a nat
 - **System tray integration** - Minimize to the notification area. Double-click to restore. Tray context menu for Show, Lock, and Exit.
 - **Lock / credential wipe** - Lock button clears credentials from memory (SecureString, zeroed on disposal) and returns to the login screen.
 - **Smooth scrolling** - The tool grid uses frame-rate-synced lerp scrolling for fluid navigation.
-- **Single-instance enforcement** - Launching the shortcut while the app is already running (even when minimized to tray) brings the existing window to the foreground.
+- **Single-instance enforcement** - Launching the shortcut while the app is already running (even when minimized to tray) brings the existing window to the foreground. If you use "Run as administrator" while it runs normally, a message asks you to exit it first.
 - **Remember last username** - The login screen pre-fills the username from the previous session.
 - **Double-click protection** - Tool tiles are temporarily disabled after click to prevent duplicate launches.
 
@@ -75,7 +75,7 @@ Always available on Windows 10/11 - no additional installation required:
 
 - **Windows 10 version 1809+** or **Windows 11** (x64)
 - .NET 10 runtime is bundled (self-contained publish)
-- Administrator rights (required for `CreateProcessWithLogonW` and RSAT installation)
+- Administrator rights for the installer. The app itself starts without them. Windows Firewall, Local Group Policy Editor, Local Security Policy and Disk Management start elevated on their own; depending on the account and the UAC settings, Windows asks for confirmation or an administrator account. Changes to the local PC in the other tools also need administrator rights: exit the app from the notification area and start it with "Run as administrator"
 
 ---
 
@@ -150,7 +150,7 @@ dotnet publish AdminToolbox.csproj -c Release -r win-x64 --self-contained true -
 ```
 Admin-Toolbox/
 ├── AdminToolbox.csproj        # .NET 10 WPF project
-├── app.manifest               # UAC elevation (requireAdministrator)
+├── app.manifest               # Starts without elevation (asInvoker)
 ├── App.xaml / App.xaml.cs     # Application startup, global error handler
 ├── GlobalUsings.cs            # WPF/WinForms type disambiguation
 ├── Assets/
@@ -177,7 +177,8 @@ Admin-Toolbox/
 - Credentials are stored **in memory only** using `SecureString` - never written to disk, registry, or any persistent storage
 - The `SecureString` is zeroed and disposed on app exit, lock, or credential clear
 - The unmanaged BSTR used for `CreateProcessWithLogonW` is zeroed via `Marshal.ZeroFreeGlobalAllocUnicode` immediately after the API call
-- The app manifest requires administrator elevation; UAC fires once at launch
+- The app and its tools run without elevation, except Windows Firewall, Local Group Policy Editor, Local Security Policy and Disk Management. These start elevated through UAC and without the domain sign-in. "Run as administrator" elevates the app and every tool started from it
+- Without elevation, Windows does not isolate the app from other programs of the same user. Malware running under that user could read the sign-in. Start the app with "Run as administrator" on PCs where this matters
 
 ---
 

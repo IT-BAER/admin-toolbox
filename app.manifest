@@ -4,10 +4,9 @@
   <trustInfo xmlns="urn:schemas-microsoft-com:asm.v2">
     <security>
       <requestedPrivileges xmlns="urn:schemas-microsoft-com:asm.v3">
-        <!-- Admin Toolbox must be elevated so CreateProcessWithLogonW can spawn
-             elevated MMC snap-ins (DSA, DHCP, DNS, GPMC, PrintMgmt). UAC fires
-             once on app launch; all tool launches inherit the elevated token. -->
-        <requestedExecutionLevel level="requireAdministrator" uiAccess="false" />
+        <!-- Starts without UAC for everyone. "Run as administrator" elevates the app and its tools.
+             ProcessLauncher keeps mmc.exe (highestAvailable) from failing with error 740. -->
+        <requestedExecutionLevel level="asInvoker" uiAccess="false" />
       </requestedPrivileges>
     </security>
   </trustInfo>

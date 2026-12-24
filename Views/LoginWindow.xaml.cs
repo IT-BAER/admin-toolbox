@@ -33,7 +33,7 @@ public partial class LoginWindow : FluentWindow
         {
             SubtitleText.Text = "Session locked. Re-enter your password to continue.";
 
-            // The process is elevated: local mode here would hand admin tools to anyone at a locked toolbox.
+            // The process can be elevated: local mode here would hand admin tools to anyone at a locked toolbox.
             LocalModeButton.Visibility = Visibility.Collapsed;
         }
 

@@ -5,7 +5,7 @@
 ; ============================================================
 
 #define AppName      "Admin Toolbox"
-#define AppVersion   "1.4.0"
+#define AppVersion   "1.4.1"
 #define AppPublisher "IT-BAER"
 #define AppExeName   "AdminToolbox.exe"
 #define AppGuid      "{{A7B3C2D1-4E5F-4A6B-8C9D-0E1F2A3B4C5D}"
@@ -105,8 +105,7 @@ Filename: "powershell.exe"; \
   Check: AnyRsatTaskSelected
 
 ; Offer to launch immediately after install
-; shellexec is required because the app manifest requests requireAdministrator -
-; ShellExecuteEx handles the elevation handoff correctly; CreateProcess does not.
+; shellexec honours a "Run as administrator" compatibility setting on the exe; CreateProcess fails on it.
 Filename: "{app}\{#AppExeName}"; \
   Flags: nowait postinstall skipifsilent shellexec; \
   Description: "{cm:LaunchApp}"
